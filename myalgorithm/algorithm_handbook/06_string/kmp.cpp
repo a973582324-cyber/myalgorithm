@@ -5,7 +5,7 @@ using namespace std;
 // 非空模式串；返回所有匹配的 1-based 起点，包括重叠匹配。
 vector<int> kmp(const string& text, const string& pattern)
 {
-    int n = static_cast<int>(text.size()), m = static_cast<int>(pattern.size());
+    int n = text.size(), m = pattern.size();
     if (m == 0) return {};
     vector<int> next(m + 1, -1), positions;
     for (int i = 0, j = -1; i < m;)
@@ -29,7 +29,11 @@ vector<int> kmp(const string& text, const string& pattern)
 
 int main()
 {
-    // 预期为 1 2 3。
-    for (int pos : kmp("aaaaa", "aaa")) cout << pos << ' ';
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string s,p;
+    cin>>s>>p;
+    for(int pos:kmp(s,p)) cout<<pos<<' ';
     cout << '\n';
 }

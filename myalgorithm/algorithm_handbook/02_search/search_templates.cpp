@@ -1,40 +1,51 @@
-// 网格多源 BFS：所有起点同时入队，可得到每个格子到最近起点的距离。
-// 每个可达格子至多入队一次，时间和空间复杂度都是 O(n*m)。
+// 多源 BFS。输入 n m 和网格，S 为起点，# 为墙。
+// 输出到最近起点的步数，墙和不可达的格子输出 -1。
 #include<bits/stdc++.h>
 using namespace std;
 typedef pair<int,int> PII;
+const int N = 1000 + 5;
+int n, m, dis[N][N];
+char a[N][N];
+int dx[] = {0, 1, 0, -1}, dy[] = {1, 0, -1, 0};
 
-int fx[4] = {1,-1,0,0};
-int fy[4] = {0,0,1,-1};
-
-//网格多源BFS，墙用#表示，距离无法到达时为-1
-vector<vector<int>> bfs(vector<string>&map,vector<PII>&starts)
+void bfs()
 {
-    int n = map.size(),m = map[0].size();
-    vector<vector<int>>distance(n,vector<int>(m,-1));
-    queue<PII>q;
-    for(auto start:starts)
-    {
-        distance[start.first][start.second] = 0;
-        q.push(start);
-    }
-    while(q.size())
-    {
-        auto now = q.front();q.pop();
-        int x = now.first,y = now.second;
-        for(int i = 0;i<4;i++)
+    queue<PII> q;
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= m; j++)
         {
-            int nx = x+fx[i],ny = y+fy[i];
-            if(nx<0||nx>=n||ny<0||ny>=m)continue;
-            if(map[nx][ny]=='#'||distance[nx][ny]!=-1)continue;
-            distance[nx][ny] = distance[x][y]+1;
-            q.push({nx,ny});
+            dis[i][j] = -1;
+            if(a[i][j] == 'S')
+            {
+                dis[i][j] = 0;
+                q.push({i, j});
+            }
+        }
+
+    while(!q.empty())
+    {
+        PII u = q.front();
+        q.pop();
+        for(int k = 0; k < 4; k++)
+        {
+            int x = u.first + dx[k], y = u.second + dy[k];
+            if(x < 1 || x > n || y < 1 || y > m) continue;
+            if(a[x][y] == '#' || dis[x][y] != -1) continue;
+            dis[x][y] = dis[u.first][u.second] + 1;
+            q.push({x, y});
         }
     }
-    return distance;
 }
 
 int main()
 {
-    return 0;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    cin >> n >> m;
+    for(int i = 1; i <= n; i++) cin >> (a[i] + 1);
+    bfs();
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= m; j++)
+            cout << dis[i][j] << (j == m ? '\n' : ' ');
 }

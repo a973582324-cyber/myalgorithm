@@ -1,52 +1,55 @@
-// 0-1 BFS：状态是 (格子, 朝向)，向同一方向移动代价 0，换方向代价 1。
-// 输入 n m、起终点的 1-based 坐标和网格；'#' 是墙，不可达输出 -1。
-// 起步不计转向，起点四种朝向的距离均为 0。时间和空间 O(n*m)。
-#include <bits/stdc++.h>
+// 0-1 BFS 求最少转弯次数。输入 n m、sx sy tx ty 和网格，# 是墙。
+// 起步不算转弯。dis[x][y][d] 表示朝 d 方向到达 (x,y) 的最小代价。
+#include<bits/stdc++.h>
 using namespace std;
+const int N = 1000 + 5;
+const int INF = 0x3f3f3f3f;
+int n, m, dis[N][N][4];
+char a[N][N];
+int dx[] = {0, 1, 0, -1}, dy[] = {1, 0, -1, 0};
+struct Node { int x, y, d; };
 
-int minTurns(const vector<string>& grid, int sx, int sy, int tx, int ty)
+int bfs(int sx, int sy, int tx, int ty)
 {
-    int n = static_cast<int>(grid.size()), m = static_cast<int>(grid[0].size());
-    if (grid[sx][sy] == '#' || grid[tx][ty] == '#') return -1;
-    const int INF = numeric_limits<int>::max();
-    const int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
-    vector<vector<array<int, 4>>> dist(n, vector<array<int, 4>>(m, {INF, INF, INF, INF}));
-    struct State { int x, y, dir, cost; };
-    deque<State> q;
-    for (int dir = 0; dir < 4; ++dir)
+    if(a[sx][sy] == '#' || a[tx][ty] == '#') return -1;
+    deque<Node> q;
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= m; j++)
+            for(int k = 0; k < 4; k++) dis[i][j][k] = INF;
+    for(int k = 0; k < 4; k++)
     {
-        dist[sx][sy][dir] = 0;
-        q.push_back({sx, sy, dir, 0});
+        dis[sx][sy][k] = 0;
+        q.push_back({sx, sy, k});
     }
-    while (!q.empty())
+    while(!q.empty())
     {
-        auto [x, y, dir, cost] = q.front();
+        Node u = q.front();
         q.pop_front();
-        if (cost != dist[x][y][dir]) continue;
-        if (x == tx && y == ty) return cost;
-        for (int nd = 0; nd < 4; ++nd)
+        int d = dis[u.x][u.y][u.d];
+        for(int k = 0; k < 4; k++)
         {
-            int nx = x + dx[nd], ny = y + dy[nd];
-            if (nx < 0 || nx >= n || ny < 0 || ny >= m || grid[nx][ny] == '#') continue;
-            int w = (nd != dir);
-            if (cost + w >= dist[nx][ny][nd]) continue;
-            dist[nx][ny][nd] = cost + w;
-            State next{nx, ny, nd, cost + w};
-            if (w == 0) q.push_front(next);
-            else q.push_back(next);
+            int x = u.x + dx[k], y = u.y + dy[k];
+            if(x < 1 || x > n || y < 1 || y > m || a[x][y] == '#') continue;
+            int w = (u.d != k);
+            if(d + w >= dis[x][y][k]) continue;
+            dis[x][y][k] = d + w;
+            if(w == 0) q.push_front({x, y, k});
+            else q.push_back({x, y, k});
         }
     }
-    return -1;
+    int ans = INF;
+    for(int k = 0; k < 4; k++) ans = min(ans, dis[tx][ty][k]);
+    return ans == INF ? -1 : ans;
 }
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, m, sx, sy, tx, ty;
-    if (!(cin >> n >> m >> sx >> sy >> tx >> ty)) return 0;
-    vector<string> grid(n, string(m, '.'));
-    for (auto& row : grid)
-        for (char& cell : row) cin >> cell;
-    cout << minTurns(grid, sx - 1, sy - 1, tx - 1, ty - 1) << '\n';
+
+    int sx, sy, tx, ty;
+    cin >> n >> m >> sx >> sy >> tx >> ty;
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= m; j++) cin >> a[i][j];
+    cout << bfs(sx, sy, tx, ty) << '\n';
 }

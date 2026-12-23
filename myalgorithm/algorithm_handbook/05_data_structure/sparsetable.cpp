@@ -1,52 +1,40 @@
-// ST 表：静态区间最大值，数组和查询都从 1 开始，区间为闭区间。
-// 构建 O(n log n)，查询 O(1)。可将 max 换成 min/gcd；不能用重叠区间做求和。
-#include <bits/stdc++.h>
+// 静态区间最大值，建表 O(n log n)，查询 O(1)。求最小值时两处 max 都改成 min。
+#include<bits/stdc++.h>
 using namespace std;
+const int N = 2e5+5, K = 18;
+int st[N][K],lg[N]; // st[i][k] 从下标 i 开始，长度为 2^k
 
-struct SparseTable
+void build(int n)
 {
-    vector<int> log2Floor;
-    vector<vector<int>> st; // st[k][i]：从 i 开始，长度为 2^k 的区间最大值。
+    for(int i = 2;i<=n;i++) lg[i] = lg[i/2]+1;
 
-    explicit SparseTable(const vector<int>& a)
+    for(int k = 1;(1<<k)<=n;k++)
     {
-        int n = static_cast<int>(a.size()) - 1; // a[0] 不使用，n >= 1。
-        log2Floor.assign(n + 1, 0);
-        for (int i = 2; i <= n; ++i)
-            log2Floor[i] = log2Floor[i / 2] + 1;
-        st.resize(log2Floor[n] + 1);
-        st[0] = a;
-        for (int k = 1; k <= log2Floor[n]; ++k)
-        {
-            int half = 1 << (k - 1);
-            int count = n - (1 << k) + 1;
-            st[k].resize(count + 1);
-            for (int i = 1; i <= count; ++i)
-                st[k][i] = max(st[k - 1][i], st[k - 1][i + half]);
-        }
+        int len = 1<<(k-1); // 左右两段各长 len
+        for(int i = 1;i+(1<<k)-1<=n;i++)
+            st[i][k] = max(st[i][k-1],st[i+len][k-1]);
     }
+}
 
-    int query(int l, int r) const
-    {
-        int k = log2Floor[r - l + 1];
-        return max(st[k][l], st[k][r - (1 << k) + 1]);
-    }
-};
+int query(int l,int r)
+{
+    int k = lg[r-l+1];
+    return max(st[l][k],st[r-(1<<k)+1][k]);
+}
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, m;
-    if (!(cin >> n >> m)) return 0;
-    vector<int> a(n + 1);
-    for (int i = 1; i <= n; ++i) cin >> a[i];
-    SparseTable st(a);
-    while (m--)
+    int n,m;
+    cin>>n>>m;
+    for(int i = 1;i<=n;i++) cin>>st[i][0];
+    build(n);
+    while(m--)
     {
-        int l, r;
-        cin >> l >> r;
-        cout << st.query(l, r) << '\n';
+        int l,r;
+        cin>>l>>r;
+        cout<<query(l,r)<<'\n';
     }
 }

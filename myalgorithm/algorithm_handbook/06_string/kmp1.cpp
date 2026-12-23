@@ -1,42 +1,36 @@
-// KMP：pi[i] 是 pattern[0..i] 最长相等真前缀与真后缀的长度。
-// 输入主串、模式串（均非空）；先输出每个匹配的 1-based 起点，再输出 pi。
-// O(n+m) 时间；仅统计或输出时不必额外存储匹配位置。
-#include <bits/stdc++.h>
+// KMP：输入主串和模式串，输出所有匹配起点和模式串的前缀函数。
+#include<bits/stdc++.h>
 using namespace std;
 
-vector<int> prefixFunction(const string& pattern)
-{
-    int m = static_cast<int>(pattern.size());
-    vector<int> pi(m, 0);
-    for (int i = 1, j = 0; i < m; ++i)
-    {
-        while (j > 0 && pattern[i] != pattern[j]) j = pi[j - 1];
-        if (pattern[i] == pattern[j]) ++j;
-        pi[i] = j;
-    }
-    return pi;
-}
+const int N = 1e6+5;
+int ne[N]; // ne[i] 是 p[1..i] 的最长相等真前后缀长度。
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    string text, pattern;
-    if (!(cin >> text >> pattern)) return 0;
+    string s,p;
+    cin>>s>>p;
+    int n = s.size(),m = p.size();
+    s = " "+s;
+    p = " "+p;
 
-    auto pi = prefixFunction(pattern);
-    int n = static_cast<int>(text.size()), m = static_cast<int>(pattern.size());
-    for (int i = 0, j = 0; i < n; ++i)
+    for(int i = 2,j = 0;i<=m;i++)
     {
-        while (j > 0 && text[i] != pattern[j]) j = pi[j - 1];
-        if (text[i] == pattern[j]) ++j;
-        if (j == m)
+        while(j && p[i]!=p[j+1])j = ne[j];
+        if(p[i]==p[j+1])j++;
+        ne[i] = j;
+    }
+    for(int i = 1,j = 0;i<=n;i++)
+    {
+        while(j && s[i]!=p[j+1])j = ne[j];
+        if(s[i]==p[j+1])j++;
+        if(j==m)
         {
-            cout << i - m + 2 << '\n';
-            j = pi[j - 1]; // 当前匹配的后缀可能又是下一次匹配的前缀。
+            cout<<i-m+1<<'\n';
+            j = ne[j]; // 保留重叠部分，匹配下一处。
         }
     }
-    for (int i = 0; i < m; ++i)
-        cout << pi[i] << (i + 1 == m ? '\n' : ' ');
+    for(int i = 1;i<=m;i++)cout<<ne[i]<<(i==m?'\n':' ');
 }

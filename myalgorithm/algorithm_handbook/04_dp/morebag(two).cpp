@@ -1,33 +1,30 @@
-// 多重背包二进制拆分：每个拆出的物品组做一次 01 背包。
-// 输入 n, capacity，随后 n 行「体积 价值 数量」；体积为正。
-// 先把数量截到 capacity/volume。时间 O(capacity * sum(log(count+1)))，空间 O(capacity)。
-#include <bits/stdc++.h>
+// 多重背包二进制拆分，输入 n、容量 m，再读每种物品的体积 v>0、价值 w、数量 s。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, capacity;
-    if (!(cin >> n >> capacity)) return 0;
-    vector<ll> dp(capacity + 1, 0);
-    for (int i = 0; i < n; ++i)
+    int n,m;
+    cin>>n>>m;
+    vector<ll> f(m+1);
+    for(int i=1;i<=n;i++)
     {
-        int volume, count;
-        ll value;
-        cin >> volume >> value >> count;
-        count = min(count, capacity / volume);
-        for (ll block = 1; count > 0; block *= 2)
+        int v,s;
+        ll w;
+        cin>>v>>w>>s;
+        s=min(s,m/v);
+        // 每包当成一件 01 物品。例如 13 件拆成 1、2、4、6。
+        for(ll k=1;s>0;k*=2)
         {
-            int take = static_cast<int>(min<ll>(block, count));
-            count -= take;
-            int totalVolume = take * volume;
-            ll totalValue = take * value;
-            for (int j = capacity; j >= totalVolume; --j)
-                dp[j] = max(dp[j], dp[j - totalVolume] + totalValue);
+            int cnt=min(k,1LL*s);
+            s-=cnt;
+            for(int j=m;j>=cnt*v;j--)
+                f[j]=max(f[j],f[j-cnt*v]+cnt*w);
         }
     }
-    cout << dp[capacity] << '\n';
+    cout<<f[m]<<'\n';
 }

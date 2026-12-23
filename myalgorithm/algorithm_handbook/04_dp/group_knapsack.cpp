@@ -1,24 +1,33 @@
-// 每组最多选一个物品，pair 是 {体积, 价值}，允许体积为 0。
-#include <bits/stdc++.h>
+// n 组物品，容量 m。每组先读物品数 s，接着读 s 对体积和价值。
+// 每组最多选一件，体积允许为 0。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
 
-ll groupKnapsack(int capacity, const vector<vector<pair<int, int>>>& groups)
+int main()
 {
-    vector<ll> dp(capacity + 1, 0);
-    for (const auto& group : groups)
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n,m;
+    cin>>n>>m;
+    vector<ll> f(m+1);
+    for(int i=1;i<=n;i++)
     {
-        for (int j = capacity; j >= 0; --j)
+        int s;
+        cin>>s;
+        vector<int> v(s+1);
+        vector<ll> w(s+1);
+        for(int k=1;k<=s;k++) cin>>v[k]>>w[k];
+
+        for(int j=m;j>=0;j--)
         {
-            // 先算出本组最优值再写回。这样 volume==0 时也只读到旧 dp[j]。
-            ll best = dp[j];
-            for (auto [volume, value] : group)
-                if (j >= volume)
-                    best = max(best, dp[j - volume] + value);
-            dp[j] = best;
+            // 枚举完本组再写回，防止体积为 0 时重复选取。
+            ll best=f[j];
+            for(int k=1;k<=s;k++)
+                if(v[k]<=j) best=max(best,f[j-v[k]]+w[k]);
+            f[j]=best;
         }
     }
-    return dp[capacity];
+    cout<<f[m]<<'\n';
 }
-
-int main() { return 0; }

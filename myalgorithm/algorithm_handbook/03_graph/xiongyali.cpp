@@ -1,48 +1,51 @@
-// 匈牙利算法求二分图最大匹配。
-// ma 记录右侧点的匹配对象，u 防止一次增广中重复访问；最坏复杂度 O(VE)。
+// 匈牙利算法，二分图最大匹配。左右两部各自从 1 编号，规模均不超过 500。
+// 多组输入，每组 k m n，表示边数、左部点数、右部点数。读到 k=0 结束。
 #include<bits/stdc++.h>
 using namespace std;
-#define endl '\n'
 const int N = 505;
-int k,n,m;
-int ma[N],u[N];
-vector<int>l[N];
-int dfs(int v)
+
+vector<int> e[N];
+int match[N]; // match[v] 是右点 v 匹配的左点，0 表示未匹配
+bool vis[N];
+
+bool dfs(int u)
 {
-	for(auto a:l[v])
+    for(int v : e[u])
     {
-		if(u[a])continue;
-        u[a] = 1;
-        if(!ma[a]||dfs(ma[a]))
+        if(vis[v]) continue;
+        vis[v] = true;
+        if(!match[v] || dfs(match[v]))
         {
-			ma[a] = v;
-            return 1;
+            match[v] = u;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+
 int main()
 {
-	while(cin>>k)
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int k, m, n;
+    while(cin >> k && k)
     {
-        if(k==0)
-            break;
-		cin>>m>>n;
-        int a,b;
-        memset(ma,0,sizeof ma);
-        for(int i = 1;i<=m;i++)l[i].clear();
-        for(int i = 1;i<=k;i++)
+        cin >> m >> n;
+        for(int i = 1; i <= m; i++) e[i].clear();
+        for(int i = 1; i <= k; i++)
         {
-            cin>>a>>b;
-			l[a].push_back(b);
+            int u, v;
+            cin >> u >> v;
+            e[u].push_back(v);
         }
-        int ans = 0;
-		for(int i = 1;i<=m;i++)
-        {
-			memset(u,0,sizeof u);
-            if(dfs(i))ans++;
-        }
-        cout<<ans<<endl;
-    }
 
+        int ans = 0;
+        fill(match, match + n + 1, 0);
+        for(int i = 1; i <= m; i++)
+        {
+            fill(vis, vis + n + 1, false);
+            if(dfs(i)) ans++;
+        }
+        cout << ans << '\n';
+    }
 }

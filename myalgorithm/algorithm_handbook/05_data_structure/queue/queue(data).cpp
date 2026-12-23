@@ -1,51 +1,50 @@
-// 顺序队列：有效数据位于半开区间 [left,right)。
-// 尾部空间耗尽时，resort 把未出队元素整体前移；push/pop 用 bool 表示成功与否。
-#include<iostream>
+// 读入 q 次操作。1 x 入队，2 出队并输出，3 查询队首，空队输出 EMPTY。
+#include<bits/stdc++.h>
 using namespace std;
-#define MAXSIZE 100
-#define ElemType int
+const int N = 2e5+5;
+int a[N],hh = 1,tt; // 有效区间 [hh,tt]，N 按总入队次数开
 
-struct queueData
+bool isempty()
 {
-    ElemType data[MAXSIZE];
-    int left;
-    int right;
-};
-
-void initQueue(queueData* q)
-{
-    q->left = 0;
-    q->right = 0;
+    return hh>tt;
 }
 
-//把未出队的数据搬到数组开头，腾出后面的空间
-bool resort(queueData* q)
+void push(int x)
 {
-    if(q->left==0)return false;
-    for(int i = q->left;i<q->right;i++)
-        q->data[i-q->left] = q->data[i];
-    q->right -= q->left;
-    q->left = 0;
-    return true;
+    a[++tt] = x;
 }
 
-bool push(queueData* q,ElemType value)
+int getfront()
 {
-    if(q->right==MAXSIZE&&!resort(q))return false;
-    q->data[q->right++] = value;
-    return true;
+    return a[hh];
 }
 
-bool pop(queueData* q,ElemType& value)
+void pop()
 {
-    if(q->left==q->right)return false;
-    value = q->data[q->left++];
-    return true;
+    hh++;
 }
 
 int main()
 {
-    queueData q;
-    initQueue(&q);
-    return 0;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    cin>>q;
+    while(q--)
+    {
+        int op,x;
+        cin>>op;
+        if(op==1)
+        {
+            cin>>x;
+            push(x);
+        }
+        else if(isempty()) cout<<"EMPTY\n";
+        else
+        {
+            cout<<getfront()<<'\n';
+            if(op==2) pop();
+        }
+    }
 }

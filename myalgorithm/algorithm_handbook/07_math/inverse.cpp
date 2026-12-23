@@ -4,7 +4,7 @@
 using namespace std;
 typedef long long ll;
 
-// 本文件约定 2<=mod<=10^9，调用前将 a 规范到 [0,mod)。
+// 本文件约定 2<=mod<=10^9。
 ll exgcd(ll a,ll b,ll&x,ll&y)
 {
     if(b==0){x = 1;y = 0;return a;}
@@ -52,7 +52,7 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     ll a,mod;
-    if(!(cin>>a>>mod)||mod<2||mod>1000000000)return 0;
+    cin>>a>>mod;
     cout<<getInverse(a,mod)<<'\n';
     return 0;
 }

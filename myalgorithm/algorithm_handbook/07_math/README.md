@@ -1,21 +1,22 @@
 # 数学算法学习
 
-沿用本库的普通函数、数组/vector、ll 和中文注释写法。每个新增 cpp 都有可独立运行的输入输出示例。各文件是独立模板，复制到同一道题时需合并重复的 quickPower、exgcd 和 main。
+每个文件单独使用。组合数、欧拉函数表和线性筛按 n ≤ 10^6 开数组，更大范围按题目修改 N。合并模板时注意同名的 quickPower、exgcd 和 main。
 
 ## 建议顺序
 
 1. `number_theory.cpp`：复习快速幂、埃氏筛、扩展欧几里得。
-2. `xianxingshai.cpp`：线性筛和分段筛。先理解为什么每个合数只被最小质因数筛一次，再用不超过 √r 的质数标记窄区间 [l,r]。
+2. `xianxingshai.cpp`：`linear_sieve(n)` 生成 `primes` 和 `spf`，`segmented_sieve(l,r)` 返回区间质数。分段筛会用 √r 重新初始化线性筛。
 3. `prime_factor.cpp`：试除分解、约数个数、约数枚举，理解质因数分解与约数选择的关系。
-4. `euler.cpp`：从互质计数理解欧拉函数，再学习线性筛递推。
+4. `euler.cpp`：单次求值调用 `getPhi(n)`，批量查询先调用 `getPhiTable(n)`，再读 `phi[i]`。
 5. `inverse.cpp`：理解模意义下的除法，并区分一般模数与质数模数。
-6. `combination.cpp`：用阶乘和逆阶乘回答组合计数查询。
+6. `combination.cpp`：用最大 n 调用一次 `init(n)`，再用 `combination(n,k)` 查询。
 7. `matrix_power.cpp`：把斐波那契递推写成矩阵，再推广到其他固定线性递推。
 
 ## 示例与边界
 
 | 文件 | 输入 | 预期输出或含义 | 条件 |
 | --- | --- | --- | --- |
+| number_theory.cpp | `2 10 1000` | `24` | 求 a 的 b 次方模 mod，b ≥ 0，mod > 0 |
 | xianxingshai.cpp | `10 20` | `11 13 17 19` | 0 ≤ l ≤ r ≤ INT_MAX；区间长度须能放进内存 |
 | prime_factor.cpp | `12` | `2^2 3^1`；`6`；`1 2 3 4 6 12`（三行） | 1 到 10^12；输入 1 时首行为空、约数只有 1 |
 | euler.cpp | `10` | `4`；`1 1 2 2 4 2 6 4 6 4`（两行） | 示例 n 为 1 到 10^6 |

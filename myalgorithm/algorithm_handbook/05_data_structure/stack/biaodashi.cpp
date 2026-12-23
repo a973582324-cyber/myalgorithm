@@ -1,25 +1,25 @@
 // 后缀表达式求值：每个数字占一个字符，可带空白，支持 + - * / %。
-// 先弹右操作数，再弹左操作数。表达式非法、除零或 ll 溢出返回 nullopt。
+// 先弹右操作数，再弹左操作数。成功时写入 ans，非法表达式返回 false。
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
 
-optional<ll> eval(const string& expression)
+bool eval(const string &expression, ll &ans)
 {
-    vector<ll> values;
+    stack<ll> values;
     for (unsigned char ch : expression)
     {
         if (isspace(ch)) continue;
         if ('0' <= ch && ch <= '9')
         {
-            values.push_back(ch - '0');
+            values.push(ch - '0');
             continue;
         }
-        if (values.size() < 2) return nullopt;
-        ll right = values.back();
-        values.pop_back();
-        ll left = values.back();
-        values.pop_back();
+        if (values.size() < 2) return false;
+        ll right = values.top();
+        values.pop();
+        ll left = values.top();
+        values.pop();
 
         // 用 GNU C++17 的 __int128 检查中间结果。
         __int128 a = left, b = right, result;
@@ -28,19 +28,21 @@ optional<ll> eval(const string& expression)
         else if (ch == '*') result = a * b;
         else if (ch == '/' && b != 0) result = a / b;
         else if (ch == '%' && b != 0) result = a % b;
-        else return nullopt;
+        else return false;
 
-        if (result < LLONG_MIN || result > LLONG_MAX) return nullopt;
-        values.push_back(static_cast<ll>(result));
+        if (result < LLONG_MIN || result > LLONG_MAX) return false;
+        values.push((ll)result);
     }
-    if (values.size() != 1) return nullopt;
-    return values.back();
+    if (values.size() != 1) return false;
+    ans = values.top();
+    return true;
 }
 
 int main()
 {
     string expression;
-    if (!getline(cin, expression)) expression = "82/2+56*-";
-    if (auto result = eval(expression)) cout << *result << '\n';
+    getline(cin, expression);
+    ll ans;
+    if (eval(expression, ans)) cout << ans << '\n';
     else cout << "INVALID\n";
 }

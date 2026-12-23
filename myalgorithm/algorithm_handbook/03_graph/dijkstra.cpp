@@ -1,48 +1,52 @@
-// 朴素 Dijkstra：有向图，顶点 1..n，边权非负。时间 O(n^2 + m)。
-// 输入 n m s，随后 m 行 u v w；输出各点距离（不可达为 -1）。
-#include <bits/stdc++.h>
+// 朴素 Dijkstra，非负权有向图，O(n^2 + m)。
+// 输入 n m s，接着 m 行 u v w。输出源点到 1..n 的距离，不可达输出 -1。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
-const ll INF = numeric_limits<ll>::max();
+typedef long long ll;
+const int N = 2e5 + 5;
+const ll INF = LLONG_MAX;
 
 struct Edge { int v; ll w; };
+vector<Edge> e[N];
+int n, m;
+ll dist[N];
+bool vis[N];
 
-vector<ll> dijkstra(const vector<vector<Edge>>& graph, int s)
+void dijkstra(int s)
 {
-    int n = static_cast<int>(graph.size()) - 1;
-    vector<ll> dist(n + 1, INF);
-    vector<bool> visited(n + 1, false);
+    fill(dist, dist + n + 1, INF);
+    fill(vis, vis + n + 1, false);
     dist[s] = 0;
-    for (int i = 0; i < n; ++i)
+    for(int i = 1; i <= n; i++)
     {
-        int u = 0; // 0 是哨兵点，距离恒为 INF。
-        for (int v = 1; v <= n; ++v)
-            if (!visited[v] && dist[v] < dist[u]) u = v;
-        if (u == 0) break;
-        visited[u] = true;
-        for (auto [v, w] : graph[u])
-            if (w < dist[v] - dist[u])
-                dist[v] = dist[u] + w;
+        int u = 0;
+        for(int j = 1; j <= n; j++)
+            if(!vis[j] && dist[j] < dist[u]) u = j;
+        if(!u) break;
+        vis[u] = true;
+        for(Edge a : e[u])
+        {
+            if(a.w >= INF - dist[u]) continue;
+            dist[a.v] = min(dist[a.v], dist[u] + a.w);
+        }
     }
-    return dist;
 }
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-
-    int n, m, s;
-    if (!(cin >> n >> m >> s)) return 0;
-    vector<vector<Edge>> graph(n + 1);
-    for (int i = 0; i < m; ++i)
+    int s;
+    cin >> n >> m >> s;
+    for(int i = 1; i <= n; i++) e[i].clear();
+    for(int i = 1; i <= m; i++)
     {
         int u, v;
         ll w;
         cin >> u >> v >> w;
-        graph[u].push_back({v, w});
+        e[u].push_back({v, w});
     }
-    auto dist = dijkstra(graph, s);
-    for (int i = 1; i <= n; ++i)
+    dijkstra(s);
+    for(int i = 1; i <= n; i++)
         cout << (dist[i] == INF ? -1 : dist[i]) << (i == n ? '\n' : ' ');
 }

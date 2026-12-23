@@ -30,7 +30,7 @@ vector<pair<ll,int>> getFactor(ll n)
 ll countDivisor(ll n)
 {
     ll ans = 1;
-    for(auto [p,cnt]:getFactor(n))ans *= cnt+1;
+    for(pair<ll,int> factor:getFactor(n))ans *= factor.second+1;
     return ans;
 }
 
@@ -55,8 +55,8 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     ll n;
-    if(!(cin>>n)||n<1||n>1000000000000LL)return 0;
-    for(auto [p,cnt]:getFactor(n))cout<<p<<'^'<<cnt<<' ';
+    cin>>n;
+    for(pair<ll,int> factor:getFactor(n))cout<<factor.first<<'^'<<factor.second<<' ';
     cout<<'\n'<<countDivisor(n)<<'\n';
     for(ll x:getDivisor(n))cout<<x<<' ';
     cout<<'\n';

@@ -1,24 +1,33 @@
-// 小写英文字母 Trie：trie[u][c] 是字符 c 对应的子节点编号。
-// wordCount 只统计完整单词出现次数，插入和查询均为 O(字符串长度)。
+// 小写字母 Trie，0 是根。N 按所有单词总长度开，查询完整单词出现次数。
 #include<bits/stdc++.h>
 using namespace std;
 const int N = 2e5+5;
 
-int trie[N][26],wordCount[N],nodeCount;
+int trie[N][26],cnt[N],idx;
 
-void insert(string s)
+void init() // 多测时只清上次用过的点，包含根。
+{
+    for(int i = 0;i<=idx;i++)
+    {
+        memset(trie[i],0,sizeof trie[i]);
+        cnt[i] = 0;
+    }
+    idx = 0;
+}
+
+void insert(const string &s)
 {
     int now = 0;
     for(char ch:s)
     {
         int c = ch-'a';
-        if(!trie[now][c])trie[now][c] = ++nodeCount;
+        if(!trie[now][c])trie[now][c] = ++idx;
         now = trie[now][c];
     }
-    wordCount[now]++;
+    cnt[now]++;
 }
 
-int find(string s)
+int find(const string &s)
 {
     int now = 0;
     for(char ch:s)
@@ -27,7 +36,24 @@ int find(string s)
         if(!trie[now][c])return 0;
         now = trie[now][c];
     }
-    return wordCount[now];
+    return cnt[now];
 }
 
-int main(){return 0;}
+// q 次操作，I s 插入，Q s 查询。
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    cin>>q;
+    init();
+    while(q--)
+    {
+        char op;
+        string s;
+        cin>>op>>s;
+        if(op=='I') insert(s);
+        else cout<<find(s)<<'\n';
+    }
+}

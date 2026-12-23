@@ -1,43 +1,45 @@
+// 输入 n 和数组 a[1..n]，输出最长无重复连续子数组的长度。
 #include<bits/stdc++.h>
 using namespace std;
+typedef long long ll;
+typedef pair<int,int> PII;
+const int N = 2e5 + 5;
+int a[N];
 
-// 双指针模板：通过维护左右边界，把重复扫描压缩为一次线性扫描。
-// 约定：longestUnique 可处理无序数组；twoSum 要求数组已经升序。
-
-//求最长不重复连续子数组，时间复杂度O(n)
-int longestUnique(vector<int>&a)
+int longestUnique(int n)
 {
-    unordered_map<int,int>count;
-    int left = 0;
-    int ans = 0;
-    for(int right = 0;right<a.size();right++)
+    unordered_map<int,int> last;
+    int l = 1, ans = 0;
+    for(int r = 1; r <= n; r++)
     {
-        count[a[right]]++;
-        while(count[a[right]]>1)
-        {
-            count[a[left]]--;
-            left++;
-        }
-        ans = max(ans,right-left+1);
+        l = max(l, last[a[r]] + 1); // 左端点只能右移
+        last[a[r]] = r;
+        ans = max(ans, r - l + 1);
     }
     return ans;
 }
 
-//有序数组两数之和
-pair<int,int> twoSum(vector<int>&a,int target)
+// 相向双指针。要求 a 已升序，返回两个不同位置的下标。
+PII twoSum(int n, ll x)
 {
-    int left = 0,right = a.size()-1;
-    while(left<right)
+    int l = 1, r = n;
+    while(l < r)
     {
-        int sum = a[left]+a[right];
-        if(sum==target)return {left,right};
-        if(sum<target)left++;
-        else right--;
+        ll sum = 1LL * a[l] + a[r];
+        if(sum == x) return {l, r};
+        if(sum < x) l++;
+        else r--;
     }
-    return {-1,-1};
+    return {-1, -1};
 }
 
 int main()
 {
-    return 0;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+    for(int i = 1; i <= n; i++) cin >> a[i];
+    cout << longestUnique(n) << '\n';
 }

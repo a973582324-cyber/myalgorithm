@@ -1,28 +1,43 @@
-// 64 位自然溢出的多项式字符串哈希，hashValue 与 powerValue 都采用 1-based 前缀。
-// 预处理 O(n)，之后 getHash 可在 O(1) 内取得闭区间 [l,r] 的哈希值。
+// 64 位自然溢出哈希。传入普通 string，查询闭区间 [l,r]，下标从 1 开始。
 #include<bits/stdc++.h>
 using namespace std;
 typedef unsigned long long ull;
-const ull BASE = 131;
+const int N = 1e6+5;
+const ull P = 131;
+ull h[N],pw[N];
 
-vector<ull>hashValue,powerValue;
-
-void initHash(string s)
+void initHash(const string &s)
 {
     int n = s.size();
-    hashValue.resize(n+1,0);
-    powerValue.resize(n+1,1);
+    pw[0] = 1;
     for(int i = 1;i<=n;i++)
     {
-        hashValue[i] = hashValue[i-1]*BASE+s[i-1];
-        powerValue[i] = powerValue[i-1]*BASE;
+        h[i] = h[i-1]*P+s[i-1];
+        pw[i] = pw[i-1]*P;
     }
 }
 
-//得到子串[l,r]的哈希值，下标从1开始
 ull getHash(int l,int r)
 {
-    return hashValue[r]-hashValue[l-1]*powerValue[r-l+1];
+    return h[r]-h[l-1]*pw[r-l+1];
 }
 
-int main(){return 0;}
+// 读串 s 和 q，比较 q 对子串。先判长度，再判哈希，单哈希有碰撞风险。
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string s;
+    int q;
+    cin>>s>>q;
+    initHash(s);
+    while(q--)
+    {
+        int l1,r1,l2,r2;
+        cin>>l1>>r1>>l2>>r2;
+        if(r1-l1==r2-l2 && getHash(l1,r1)==getHash(l2,r2))
+            cout<<"Yes\n";
+        else cout<<"No\n";
+    }
+}

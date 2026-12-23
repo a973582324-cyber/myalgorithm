@@ -1,37 +1,79 @@
-// 树状数组：单点加、前缀和、闭区间求和，每次 O(log n)，空间 O(n)。
-// 数据从 1 开始编号，query(0) 表示空前缀。累计值需能用 ll 表示。
-#include <bits/stdc++.h>
+// 树状数组，读 n、m 和原数组。1 x k 表示 a[x] 加 k，2 l r 查询 [l,r] 的和。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
 
-struct Fenwick
+const int N=5e5+5;
+int n;
+ll tree[N];
+
+void init(int size)
 {
-    int n;
-    vector<ll> tree;
+    n=size;
+    fill(tree+1,tree+n+1,0);
+}
 
-    explicit Fenwick(int n) : n(n), tree(n + 1, 0) {}
+int lowbit(int x)
+{
+    return x&-x;
+}
 
-    static int lowbit(int x) { return x & -x; }
-
-    void change(int x, ll delta)
+void change(int x,ll delta)
+{
+    // 更新下标从 1 开始，lowbit(0)=0。
+    while(x<=n)
     {
-        assert(1 <= x && x <= n);
-        for (; x > 0 && x <= n; x += lowbit(x))
-            tree[x] += delta;
+        tree[x]+=delta;
+        x+=lowbit(x);
+    }
+}
+
+ll query(int x)
+{
+    ll sum=0;
+    while(x>0)
+    {
+        sum+=tree[x];
+        x-=lowbit(x);
+    }
+    return sum;
+}
+
+ll rangeSum(int l,int r)
+{
+    return query(r)-query(l-1);
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int m;
+    cin>>n>>m;
+    init(n);
+    for(int i=1;i<=n;i++)
+    {
+        ll x;
+        cin>>x;
+        change(i,x);
     }
 
-    ll query(int x) const
+    while(m--)
     {
-        assert(0 <= x && x <= n);
-        ll sum = 0;
-        for (; x > 0; x -= lowbit(x))
-            sum += tree[x];
-        return sum;
+        int op,x;
+        cin>>op>>x;
+        if(op==1)
+        {
+            ll k;
+            cin>>k;
+            change(x,k);
+        }
+        else
+        {
+            int r;
+            cin>>r;
+            cout<<rangeSum(x,r)<<'\n';
+        }
     }
-
-    ll rangeSum(int l, int r) const
-    {
-        assert(1 <= l && l <= r && r <= n);
-        return query(r) - query(l - 1);
-    }
-};
+}

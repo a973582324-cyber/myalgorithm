@@ -1,55 +1,53 @@
-// 从边界上的 0 出发做洪水填充：3 表示已访问且与边界连通的区域。
-// 搜索结束后，未访问的内部 0 改为 2，边界连通区域恢复为 0。
+// 洪水填充。输入 n 和 n*n 的 01 矩阵，内部封闭的 0 填成 2。
+// 从边界上的 0 出发，入栈时标记为 3，避免重复入栈。
 #include<bits/stdc++.h>
 using namespace std;
-const int MAX = 505;
-int a[MAX][MAX];
-int fx[4] = {0,0,1,-1};
-int fy[4] = {1,-1,0,0};
-int n;
-void dfs(int x,int y)
+typedef pair<int,int> PII;
+const int N = 500 + 5;
+int n, a[N][N];
+int dx[] = {0, 1, 0, -1}, dy[] = {1, 0, -1, 0};
+
+void dfs(int sx, int sy)
 {
-    a[x][y] = 3;//对当前点变性，表示当前点会被淹没
-    for(int i = 0;i<4;i++)
+    if(a[sx][sy]) return;
+    stack<PII> st;
+    st.push({sx, sy});
+    a[sx][sy] = 3;
+    while(!st.empty())
     {
-        int nx = x + fx[i],ny = y + fy[i];//枚举的下一个点的坐标
-        if(nx < 1||nx > n||ny < 1||ny > n)continue;//越界不搜
-        if(a[nx][ny]==1||a[nx][ny]==3)continue;//如果被淹没则不搜素
-        dfs(nx,ny);//继续搜索下一个点
+        PII u = st.top();
+        st.pop();
+        for(int k = 0; k < 4; k++)
+        {
+            int x = u.first + dx[k], y = u.second + dy[k];
+            if(x < 1 || x > n || y < 1 || y > n || a[x][y]) continue;
+            a[x][y] = 3;
+            st.push({x, y});
+        }
     }
 }
+
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    cout.tie(nullptr);
-    cin>>n;
-    char c;
-    for(int i = 1;i<=n;i++){
-        for(int j = 1;j<=n;j++)
-        {
-           cin>>a[i][j];
-        }
-    }
-    for(int i = 1 ;i<=n;i++)//搜第一列和最后一列
+
+    cin >> n;
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= n; j++) cin >> a[i][j];
+
+    for(int i = 1; i <= n; i++)
     {
-        if(a[i][1]==0)dfs(i,1);
-        if(a[i][n]==0)dfs(i,n);
+        dfs(i, 1);
+        dfs(i, n);
+        dfs(1, i);
+        dfs(n, i);
     }
-    for(int i = 1;i<=n;i++)//搜第一行和最后一行
-    {
-        if(a[1][i]==0)dfs(1,i);
-        if(a[n][i]==0)dfs(n,i);
-    }
-    for(int i = 1;i<=n;i++){
-        for(int j = 1;j<=n;j++)
+    for(int i = 1; i <= n; i++)
+        for(int j = 1; j <= n; j++)
         {
-            if(a[i][j] == 0)
-            a[i][j] = 2;
-            if(a[i][j] == 3)
-            a[i][j] = 0;
-            cout<<a[i][j]<<' ';
+            if(a[i][j] == 0) a[i][j] = 2;
+            if(a[i][j] == 3) a[i][j] = 0;
+            cout << a[i][j] << (j == n ? '\n' : ' ');
         }
-        cout<<endl;
-    }
 }

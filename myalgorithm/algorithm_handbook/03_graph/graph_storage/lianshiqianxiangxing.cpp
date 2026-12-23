@@ -1,32 +1,35 @@
-// head[u] 保存节点 u 的第一条出边编号，e[i].ne 串起同一起点的其余边。
-// 插入一条边是 O(1)，遍历所有出边的总开销与边数成正比。
-//链式前向星
+// 链式前向星。有向带权图，按顶点编号输出出边，同一顶点的边按加入顺序逆序遍历。
+// M 是有向边容量，无向图存两次时至少开到 2*m+1。
 #include<bits/stdc++.h>
 using namespace std;
-int n,m;
-struct edge{int v,w,ne;};//存储第i条出边的信息
-edge e[10005];
-int h[1005];//存储每个节点第一条出边的编号
-int idx;//边的编号
-void dfs(int u)
+const int N = 2e5 + 5, M = 4e5 + 5;
+
+struct Edge { int v, w, ne; };
+Edge e[M];
+int head[N], idx;
+
+void add(int u, int v, int w)
 {
-    for(int i=h[u];i!=-1;i=e[i].ne)
-    {
-        int v=e[i].v,w=e[i].w;
-        printf("%d %d %d\n",u,v,w);
-        dfs(v);
-    }
+    e[++idx] = {v, w, head[u]};
+    head[u] = idx;
 }
+
 int main()
 {
-    cin>>n>>m;
-    memset(h,-1,sizeof(h));
-    for(int i=1;i<=m;i++)
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    idx = 0;
+    fill(head, head + n + 1, 0);
+    for(int i = 1; i <= m; i++)
     {
-        int a,b,c;
-        cin>>a>>b>>c;
-        e[idx]={b,c,h[a]};
-        h[a]=idx++;
+        int u, v, w;
+        cin >> u >> v >> w;
+        add(u, v, w);
     }
-    return 0;
+
+    for(int u = 1; u <= n; u++)
+        for(int i = head[u]; i; i = e[i].ne)
+            cout << u << ' ' << e[i].v << ' ' << e[i].w << '\n';
 }

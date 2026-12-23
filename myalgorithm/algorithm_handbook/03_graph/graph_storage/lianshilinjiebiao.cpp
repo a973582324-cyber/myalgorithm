@@ -1,38 +1,55 @@
-// e 集中保存边信息，h[u] 保存从 u 出发的边编号，便于通过编号访问边。
-// 当前示例把无向边拆成两个方向，并按树结构从 1 号节点递归遍历。
-//链式邻接表的存储和遍历
+// 边表 + 邻接表。h[u] 存出边编号，编号从 0 开始。
+// 无向边的两个方向相邻，编号 id 的反向边为 id^1。输出从 1 出发的 DFS 树边。
 #include<bits/stdc++.h>
 using namespace std;
-int n,m;
-struct edge{int u,v,w;};
-vector<edge>e;
-vector<int>h[1005];
-void add(int a,int b,int c)
+const int N = 2e5 + 5;
+
+struct Edge { int u, v, w; };
+vector<Edge> e;
+vector<int> h[N];
+bool vis[N];
+int cur[N];
+
+void add(int u, int v, int w)
 {
-    e.push_back({a,b,c});//存储出边的信息
-    h[a].push_back(e.size()-1);//存储边的编号
+    h[u].push_back(e.size());
+    e.push_back({u, v, w});
 }
-void dfs(int u,int fa)//遍历以fa为父节点的点u的所有出边
+
+void dfs(int root)
 {
-    for(int i = 0;i<h[u].size();i++)
+    stack<int> s;
+    s.push(root);
+    vis[root] = true;
+    while(!s.empty())
     {
-        int j = h[u][i];//找到边的编号
-        int v = e[j].v,w = e[j].w;
-        if(v==fa)continue;
-        printf("%d %d %d\n",u,v,w);
-        dfs(v,u);
+        int u = s.top();
+        if(cur[u] == (int)h[u].size())
+        {
+            s.pop();
+            continue;
+        }
+        int id = h[u][cur[u]++];
+        int v = e[id].v;
+        if(vis[v]) continue;
+        vis[v] = true;
+        cout << u << ' ' << v << ' ' << e[id].w << '\n';
+        s.push(v);
     }
 }
+
 int main()
 {
-    cin>>n>>m;
-    for(int i = 1;i<=m;i++)
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    for(int i = 1; i <= m; i++)
     {
-        int a,b,c;
-        cin>>a>>b>>c;
-        add(a,b,c);
-        add(b,a,c);
+        int u, v, w;
+        cin >> u >> v >> w;
+        add(u, v, w);
+        add(v, u, w);
     }
-    dfs(1,0);
-    return 0;
+    dfs(1);
 }

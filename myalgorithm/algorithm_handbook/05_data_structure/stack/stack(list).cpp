@@ -1,40 +1,61 @@
-// 带头节点的链栈：s->next 指向栈顶，插入和删除都发生在链表头部。
-// 栈大小只受可用内存限制，入栈、出栈和取栈顶都是 O(1)。
-//使用链表实现栈
-#include<iostream>
+// 读入 q 次操作。1 x 入栈，2 弹出并输出，3 查询栈顶，空栈输出 EMPTY。
+#include<bits/stdc++.h>
 using namespace std;
-typedef int ElemType;
-struct stack
+
+struct Node
 {
-     ElemType data;
-     struct stack *next;
+    int data;
+    Node *next;
 };
-int isempty(stack *s)
+Node head; // head.next 是栈顶
+
+bool isempty()
 {
-     if(s->next==nullptr)
-        return 1;
-     return 0;
+    return head.next==nullptr;
 }
-int insert(stack*s,ElemType e){
-        stack*p = new(stack);
-        p->next = s->next;
-        p->data = e;
-        s->next = p;
-        return 1;
-}
-int pop(stack *s,ElemType *e){
-        if(s->next == nullptr)
-        return 0;
-        *e=s->next->data;
-        stack* q=s->next;
-        s->next = q->next;
-        delete(q);
-        return 1;
-}
-int top(stack *s)
+
+void push(int x)
 {
-        if(s->next == nullptr)
-        return 0;
-        ElemType e =s->next->data;
-        return e;
+    Node *p = new Node;
+    p->data = x;
+    p->next = head.next;
+    head.next = p;
+}
+
+int gettop()
+{
+    return head.next->data;
+}
+
+void pop()
+{
+    Node *p = head.next;
+    head.next = p->next;
+    delete p;
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    cin>>q;
+    while(q--)
+    {
+        int op,x;
+        cin>>op;
+        if(op==1)
+        {
+            cin>>x;
+            push(x);
+        }
+        else if(isempty()) cout<<"EMPTY\n";
+        else
+        {
+            cout<<gettop()<<'\n';
+            if(op==2) pop();
+        }
+    }
+    while(!isempty()) pop();
 }

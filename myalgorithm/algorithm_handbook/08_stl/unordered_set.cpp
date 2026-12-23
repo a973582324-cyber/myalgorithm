@@ -1,14 +1,22 @@
-// unordered_set 保存不重复元素，平均插入、查找和删除复杂度为 O(1)。
-// 遍历顺序不稳定，不能依赖输出顺序表达大小关系或插入顺序。
-#include<iostream>
-#include<unordered_set>
+// 按首次出现的顺序去重。查找、插入、删除平均 O(1)。
+#include<bits/stdc++.h>
 using namespace std;
+
 int main()
 {
-    unordered_set<int>a;
-    a.insert(1);
-    for(auto b :a )
-    cout<<b<<endl;
-    a.erase(1);
-    cout<<a.empty();
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin>>n;
+    unordered_set<int> vis;
+    while(n--)
+    {
+        int x;
+        cin>>x;
+        if(vis.count(x)) continue;
+        vis.insert(x);
+        cout<<x<<' ';
+    }
+    cout<<'\n';
 }

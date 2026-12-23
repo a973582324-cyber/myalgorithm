@@ -1,47 +1,45 @@
-// 线性筛求 [2,n] 的质数和最小质因数；时间与空间 O(n)。
-#include <bits/stdc++.h>
+// 线性筛 O(n)，primes 存质数，spf[i] 存 i 的最小质因数。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
+const int N = 1e6+5;
+int spf[N];
+vector<int> primes;
 
-void linear_sieve(int n, vector<int>& primes, vector<int>& spf)
+void linear_sieve(int n)
 {
     primes.clear();
-    spf.assign(n + 1, 0);
-    for (int i = 2; i <= n; ++i)
+    fill(spf,spf+n+1,0);
+    for(int i = 2;i<=n;i++)
     {
-        if (spf[i] == 0)
+        if(!spf[i])
         {
             spf[i] = i;
             primes.push_back(i);
         }
-        for (int p : primes)
+        for(int p:primes)
         {
-            if (p > spf[i] || 1LL * i * p > n) break;
-            spf[i * p] = p;
+            if(p>spf[i] || 1LL*i*p>n)break;
+            spf[i*p] = p;
         }
     }
 }
 
-// 分段筛求 [l,r] 的质数。范围：0 <= l <= r <= INT_MAX，区间长度需能放进内存。
-vector<int> segmented_sieve(int l, int r)
+// 分段筛 [l,r]，0 <= l <= r <= INT_MAX。只开区间长度的标记数组。
+vector<int> segmented_sieve(int l,int r)
 {
-    int limit = static_cast<int>(sqrt(static_cast<long double>(r)));
-    while (1LL * (limit + 1) * (limit + 1) <= r) ++limit;
-    while (1LL * limit * limit > r) --limit;
-
-    vector<int> primes, spf;
-    linear_sieve(limit, primes, spf);
-    vector<bool> isPrime(1LL * r - l + 1, true);
-    for (int p : primes)
+    linear_sieve((int)sqrt(r));
+    vector<bool> isPrime(1LL*r-l+1,true);
+    for(int p:primes)
     {
-        // 第一项既要落在区间内，也要 >= p*p，否则可能把 p 自己筛掉。
-        ll start = max(1LL * p * p, (1LL * l + p - 1) / p * p);
-        for (ll x = start; x <= r; x += p) isPrime[x - l] = false;
+        // 从区间中第一个不小于 p*p 的倍数开始，保留 p 本身。
+        ll start = max(1LL*p*p,(1LL*l+p-1)/p*p);
+        for(ll x = start;x<=r;x+=p)isPrime[x-l] = false;
     }
-    vector<int> result;
-    for (ll x = max(2, l); x <= r; ++x)
-        if (isPrime[x - l]) result.push_back(static_cast<int>(x));
-    return result;
+    vector<int> ans;
+    for(ll x = max(2,l);x<=r;x++)
+        if(isPrime[x-l])ans.push_back((int)x);
+    return ans;
 }
 
 int main()
@@ -49,10 +47,10 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int l, r;
-    if (!(cin >> l >> r)) return 0;
-    auto primes = segmented_sieve(l, r);
-    for (size_t i = 0; i < primes.size(); ++i)
-        cout << (i == 0 ? "" : " ") << primes[i];
-    cout << '\n';
+    int l,r;
+    cin>>l>>r;
+    vector<int> ans = segmented_sieve(l,r);
+    for(int i = 0;i<(int)ans.size();i++)
+        cout<<(i==0?"":" ")<<ans[i];
+    cout<<'\n';
 }

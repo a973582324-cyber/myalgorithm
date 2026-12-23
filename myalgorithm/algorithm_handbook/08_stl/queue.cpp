@@ -1,47 +1,42 @@
-
-// queue 是先进先出容器：push 从队尾加入，pop 从队首删除。
-// front/back 只能在队列非空时调用，常用操作的复杂度均为 O(1)。
-#include<iostream>
-#include<queue>
-#include<vector>
-#include<functional>
+// 同一组数分别按入队顺序、从大到小、从小到大输出。
+#include<bits/stdc++.h>
 using namespace std;
-int main(){
-    queue<int>q;
-    q.push(10);
-    q.push(20);
-    q.push(30);
-        cout<<q.empty()<<endl;
-        cout<<q.size()<<endl;
-        cout<<q.front()<<" "<<q.back()<<endl;
-    q.pop();
-        cout<<q.front()<<endl;
 
-    // priority_queue 默认是大根堆，top() 返回最大值。
-    priority_queue<int>maxHeap;
-    maxHeap.push(3);
-    maxHeap.push(8);
-    maxHeap.push(5);
-        cout<<maxHeap.empty()<<endl;
-        cout<<maxHeap.size()<<endl;
-        cout<<maxHeap.top()<<endl;
-    maxHeap.pop();
-        cout<<maxHeap.top()<<endl;
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
 
-    // 小根堆需要指定 greater<int>，top() 返回最小值。
-    priority_queue<int,vector<int>,greater<int>>minHeap;
-    minHeap.push(3);
-    minHeap.push(8);
-    minHeap.push(5);
-        cout<<minHeap.top()<<endl;
-    minHeap.pop();
-        cout<<minHeap.top()<<endl;
+    queue<int> q;
+    priority_queue<int> big;
+    priority_queue<int,vector<int>,greater<int>> small;
 
-    // priority_queue 只能访问堆顶。遍历时通常不断 top() 和 pop()。
-    while(!maxHeap.empty()){
-        cout<<maxHeap.top()<<" ";
-        maxHeap.pop();
+    int n;
+    cin>>n;
+    while(n--)
+    {
+        int x;
+        cin>>x;
+        q.push(x);
+        big.push(x);
+        small.push(x);
     }
-    cout<<endl;
-    return 0;
+    while(!q.empty())
+    {
+        cout<<q.front()<<' ';
+        q.pop();
+    }
+    cout<<'\n';
+    while(!big.empty())
+    {
+        cout<<big.top()<<' ';
+        big.pop();
+    }
+    cout<<'\n';
+    while(!small.empty())
+    {
+        cout<<small.top()<<' ';
+        small.pop();
+    }
+    cout<<'\n';
 }

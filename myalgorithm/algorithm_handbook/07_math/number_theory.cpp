@@ -6,14 +6,14 @@ typedef long long ll;
 
 ll quickPower(ll a,ll b,ll mod)
 {
-    // 要求 b >= 0、mod > 0；用 __int128 避免模乘的中间结果溢出。
+    // b >= 0，mod > 0。大模数的乘法先转 __int128。
     ll ans = 1 % mod;
     a %= mod;
     if(a<0)a += mod;
     while(b)
     {
-        if(b&1)ans = static_cast<__int128>(ans) * a % mod;
-        a = static_cast<__int128>(a) * a % mod;
+        if(b&1)ans = (__int128)ans*a%mod;
+        a = (__int128)a*a%mod;
         b >>= 1;
     }
     return ans;
@@ -30,8 +30,7 @@ vector<int> getPrime(int n)
     {
         if(!isPrime[i])continue;
         prime.push_back(i);
-        if((ll)i*i>n)continue;
-        for(ll j = 1LL * i * i;j<=n;j+=i)isPrime[j] = false;
+        for(ll j = 1LL*i*i;j<=n;j+=i)isPrime[j] = false;
     }
     return prime;
 }
@@ -46,4 +45,9 @@ ll exgcd(ll a,ll b,ll&x,ll&y)
     return gcd;
 }
 
-int main(){return 0;}
+int main()
+{
+    ll a,b,mod;
+    cin>>a>>b>>mod;
+    cout<<quickPower(a,b,mod)<<'\n';
+}

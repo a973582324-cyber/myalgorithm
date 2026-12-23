@@ -1,35 +1,43 @@
-// 二分答案：先证明判定函数单调，再找真假分界。
-#include <bits/stdc++.h>
+// 砍树：输入 n、需要的木材长度和 n 个树高，求最高可行切割高度。
+#include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+typedef long long ll;
+const int N = 1e6 + 5;
+int n, h[N];
+ll need;
 
-// ok(x) 先假后真。返回第一个真；[lo, hi] 都为假时返回 nullopt。
-template<class Predicate>
-optional<ll> firstTrue(ll lo, ll hi, Predicate ok)
+bool check(ll x)
 {
-    if (lo > hi || !ok(hi)) return nullopt;
-    while (lo < hi)
-    {
-        ll mid = lo + static_cast<ll>((static_cast<__int128>(hi) - lo) / 2);
-        if (ok(mid)) hi = mid;
-        else lo = mid + 1;
-    }
-    return lo;
+    ll sum = 0;
+    for(int i = 1; i <= n; i++)
+        if(h[i] > x) sum += h[i] - x;
+    return sum >= need;
 }
 
-// ok(x) 先真后假。返回最后一个真；[lo, hi] 都为假时返回 nullopt。
-template<class Predicate>
-optional<ll> lastTrue(ll lo, ll hi, Predicate ok)
+// 先真后假，找最后一个真。非负范围内无解返回 -1。
+ll lastTrue(ll l, ll r)
 {
-    if (lo > hi || !ok(lo)) return nullopt;
-    while (lo < hi)
+    ll ans = -1;
+    while(l <= r)
     {
-        // 取上中位，保证 lo 与 hi 相邻时 lo=mid 仍能推进。
-        ll mid = static_cast<ll>(lo + (static_cast<__int128>(hi) - lo + 1) / 2);
-        if (ok(mid)) lo = mid;
-        else hi = mid - 1;
+        ll mid = l + (r - l) / 2;
+        if(check(mid)) ans = mid, l = mid + 1;
+        else r = mid - 1;
     }
-    return lo;
+    return ans;
+}
+
+// 先假后真时用这个版本。按题意改 check，砍树题用上面的 lastTrue。
+ll firstTrue(ll l, ll r)
+{
+    ll ans = -1;
+    while(l <= r)
+    {
+        ll mid = l + (r - l) / 2;
+        if(check(mid)) ans = mid, r = mid - 1;
+        else l = mid + 1;
+    }
+    return ans;
 }
 
 int main()
@@ -37,23 +45,12 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    // 例：切割高度升高，得到的木材只会减少，因此找最后一个可行高度。
-    int n;
-    ll need;
-    if (!(cin >> n >> need)) return 0;
-    vector<int> height(n);
-    for (int& h : height) cin >> h;
-
-    auto ok = [&](ll cut)
+    cin >> n >> need;
+    int mx = 0;
+    for(int i = 1; i <= n; i++)
     {
-        ll remaining = need;
-        for (int h : height)
-        {
-            if (h > cut) remaining -= h - cut;
-            if (remaining <= 0) return true;
-        }
-        return remaining <= 0;
-    };
-    auto answer = lastTrue(0, *max_element(height.begin(), height.end()), ok); // n >= 1
-    cout << answer.value_or(-1) << '\n';
+        cin >> h[i];
+        mx = max(mx, h[i]);
+    }
+    cout << lastTrue(0, mx) << '\n';
 }

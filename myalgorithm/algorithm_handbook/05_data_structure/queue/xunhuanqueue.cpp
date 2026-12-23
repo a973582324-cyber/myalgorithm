@@ -1,35 +1,53 @@
-// 循环队列：l 指向队首，r 指向下一次写入位置，并保留一个空槽区分空与满。
-// 下标通过对 MAXSIZE 取模回绕，入队和出队都是 O(1)。
-#include<iostream>
+// 读入 q 次操作。1 x 入队，2 出队并输出，3 查询队首，空队输出 EMPTY。
+#include<bits/stdc++.h>
 using namespace std;
-#define MAXSIZE 100
-#define ElemType int
-struct queue
+const int N = 2e5+5;
+int a[N],l,r; // l 指向队首，r 指向下一次写入的位置，留一个空位
+
+bool isempty()
 {
-    int data[MAXSIZE];
-    int l;
-    int r;
-};
-void intiqueue(queue* q)
-{
-    q->data[0] = 0;
-    q->l = 0;
-    q->r = MAXSIZE-1;
+    return l==r;
 }
-void push(queue* q,ElemType e){
-    if((q->r+1)%MAXSIZE==q->l){
-            return;
+
+bool push(int x)
+{
+    if((r+1)%N==l) return false;
+    a[r] = x;
+    r = (r+1)%N;
+    return true;
+}
+
+int getfront()
+{
+    return a[l];
+}
+
+void pop()
+{
+    l = (l+1)%N;
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    cin>>q;
+    while(q--)
+    {
+        int op,x;
+        cin>>op;
+        if(op==1)
+        {
+            cin>>x;
+            if(!push(x)) cout<<"FULL\n";
+        }
+        else if(isempty()) cout<<"EMPTY\n";
+        else
+        {
+            cout<<getfront()<<'\n';
+            if(op==2) pop();
+        }
     }
-    q->data[q->r] = e;
-    q->r = (q->r+1)%MAXSIZE;
 }
-void pop(queue* q){
-    q->l=(q->l+1)%MAXSIZE;
-}
-int main(){
-    queue a;
-    intiqueue(&a);
-
-
-}
-

@@ -1,16 +1,17 @@
-// 手写双指针反转 string：交换首尾字符并向中间收缩，时间 O(n)、空间 O(1)。
-// 该循环等价于 reverse(s.begin(),s.end()) 的核心过程。
+// 读一整行并反转。比赛可直接用 reverse(s.begin(),s.end())。
 #include<bits/stdc++.h>
 using namespace std;
+
 int main()
-{ 
-    //reverse的底层实现
-    string s="hello world";
-    int l = 0,r = s.size()-1;
+{
+    string s;
+    getline(cin,s);
+    int l = 0,r = (int)s.size()-1;
     while(l<r)
     {
         swap(s[l],s[r]);
         l++;
         r--;
     }
+    cout<<s<<'\n';
 }

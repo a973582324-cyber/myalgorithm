@@ -1,95 +1,58 @@
-// 定长字符数组实现的基础字符串类型，以 '\0' 标记有效内容结尾。
-// 所有写操作都必须为结尾标记预留一个位置，因此最大有效长度为 MAX-1。
-#include<iostream>
+// 手写顺序串。读入主串、模式串、起点 pos，输出首次匹配的下标，找不到输出 0。
+// 朴素匹配 O(n*m)，长串用 kmp1.cpp。
+#include<bits/stdc++.h>
 using namespace std;
-const int MAX = 100;
+const int N = 2e5+5;
+
 struct String
 {
-	char data[MAX];
-	String()
-	{
-		data[0] = '\0';
-	}
+    char data[N];
+    int len;
 };
-int getlength(String s)
-{
-	int len = 0;
-	for (int i = 0;s.data[i] != '\0';i++)
-		len++;
-	return len;
-}
-bool operator== (String a, String b)
-{
-	if (getlength(a) != getlength(b))
-		return false;
-	else
-	{
-		int n = getlength(a);
-		for (int i = 0;i < n;i++)
-		{
-			if (a.data[i] != b.data[i])
-				return false;
-		}
-		return true;
-	}
-}
-void insert(String& s, char c)
-{
-	int i = getlength(s);
-	if (i == MAX - 1)
-	{
-		cout << "满了" << endl;
-	}
-	else
-	{
-		s.data[i] = c;
-		s.data[++i] = '\0';
-	}
-}
-bool StrCompare(String s1, String s2)
-{
-	if (s1 == s2)return true;
-	else
-		return false;
-}
-void substring(String& s, String ss, int index, int len)
-{
-	int l = 0;
-	for (int i = len;i > 0;i--)
-	{
-		s.data[l++] = ss.data[index++];
-	}
-	s.data[l] = '\0';
-}
-int Index(String s,String t,int pos)//实现查找主串s第pos个字符之后是否存在字串t，若存在则返回第一个下标
-{
-	int n, m, i;
-	n = getlength(s);//得到主串长度
-	m = getlength(t);//得到字串长度
-	if (pos > 0)
-	{
-		i = pos - 1;
-		while (i <= n - m + 1)
-		{
-			String sub;
-			substring(sub, s, i, m);//sub取主串的第i个位置之后相等的字串
+String s,t;
 
-			if (StrCompare(sub, t))//判断两个字串是否相等
-				return i+1;
-			else
-				i++;
-		}
-	}
-	return 0;
+int getlength(const String &a)
+{
+    return a.len;
 }
+
+void insert(String &a,char c)
+{
+    a.data[++a.len] = c;
+}
+
+bool StrCompare(const String &a,const String &b)
+{
+    if(a.len!=b.len) return false;
+    for(int i = 1;i<=a.len;i++)
+        if(a.data[i]!=b.data[i]) return false;
+    return true;
+}
+
+// 取 a 从第 pos 个字符开始的 len 个字符，写入 b。
+void substring(String &b,const String &a,int pos,int len)
+{
+    b.len = len;
+    for(int i = 1;i<=len;i++) b.data[i] = a.data[pos+i-1];
+}
+
+int Index(const String &a,const String &b,int pos)
+{
+    for(int i = pos;i+b.len-1<=a.len;i++)
+    {
+        int j = 1;
+        while(j<=b.len && a.data[i+j-1]==b.data[j]) j++;
+        if(j>b.len) return i;
+    }
+    return 0;
+}
+
 int main()
 {
-	String s;
-	String t;
-	insert(s, 'a');
-	insert(s, 'b');
-	insert(s, 'c');
-	insert(t, 'a');
-	cout<<Index(s, t, 2);
-	return 0;
+    string a,b;
+    int pos;
+    cin>>a>>b>>pos;
+    for(char c:a) insert(s,c);
+    for(char c:b) insert(t,c);
+    cout<<Index(s,t,pos)<<'\n';
 }

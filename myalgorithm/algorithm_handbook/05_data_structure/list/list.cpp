@@ -1,180 +1,167 @@
-// 带头节点的单链表练习：包含建表、反转、找中点、倒数第 k 个和环检测。
-// head 通常指哨兵节点；涉及快慢指针的函数依赖这一约定，请勿传入悬空指针。
-#include<iostream>
-#include<unordered_map>
-#include<vector>
+// 单链表。head 是不计入长度的哨兵，head->next 是第一个数据节点。
+// 输入 n 和 n 个数，按第 1、n、2、n-1……个位置重排。
+#include<bits/stdc++.h>
 using namespace std;
-typedef struct node{   
+
+struct NODE
+{
     int data;
-    struct node * next;
-} NODE;
-int getlength(NODE*&head){
-    auto l = head;
-    int len = 0;
-    while(l!=nullptr){
-        len++;
-        l = l->next;
-    }
+    NODE *next;
+};
+
+int getlength(NODE *head)
+{
+    int len=0;
+    for(NODE *p=head->next;p;p=p->next) len++;
     return len;
 }
-NODE*headinsert(int len){
-    auto head = new(NODE);
-    head->next = nullptr;
-    if(len<0)
-    return head;
-    while(len--){
-        NODE*p = new(NODE);
+
+NODE* headinsert(int len)
+{
+    NODE *head=new NODE{};
+    for(int i=0;i<len;i++)
+    {
+        NODE *p=new NODE{};
         cin>>p->data;
-        p->next = head->next;
-        head->next = p;
+        p->next=head->next;
+        head->next=p;
     }
     return head;
 }
-NODE*backinsert(int len){
-    auto head = new(NODE);
-    head->next = nullptr;
-    NODE*r = head;
-    if(len<0)
-    return head;
-    while(len--){
-        NODE*p = new(NODE);
+
+NODE* backinsert(int len)
+{
+    NODE *head=new NODE{},*tail=head;
+    for(int i=0;i<len;i++)
+    {
+        NODE *p=new NODE{};
         cin>>p->data;
-        r->next = p;
-        p->next = nullptr;
-        r = p;
+        tail->next=p;
+        tail=p;
     }
     return head;
 }
-NODE*reservenode(NODE*&head){
-    //利用三指针，third存储second下一个节点，便于指针后移
-    //second存储节点指向first的节点
-    auto first = head;
-    auto second = first->next;
-    NODE*third = nullptr;
-    first->next = nullptr;
-    while(second!=nullptr){
-        third = second->next;
-        second->next = first;
-        first = second;
-        second = third;
+
+// 只反转 head 后面的节点，head 自身留在原位。
+NODE* reservenode(NODE *head)
+{
+    NODE *p=head->next,*pre=nullptr;
+    while(p)
+    {
+        NODE *next=p->next;
+        p->next=pre;
+        pre=p;
+        p=next;
     }
-    //时间复杂度o(n)
-    return first;
-}
-NODE*findmidnode(NODE*&head){
-    if(head->next==nullptr)
+    head->next=pre;
     return head;
-    NODE*fast = head->next;
-    NODE*slow = head;
-    //令fast永远比slow多走一步，则slow最终指向中间节点
-    while(fast->next!=nullptr&&fast->next->next!=nullptr)/*判断fast是否可以走两步*/{
-        fast = fast->next->next;
-        slow = slow->next;
-    }
-    return slow->next;
 }
-NODE*findlastk(NODE*&head,int k){
-    NODE*fast = head;
-    NODE*slow = fast;
-    int len = getlength(head);
-    if(k>len||k<0){
-    return head;
-    }//检查k是否合法
-    while(k--){
-        fast = fast->next;
-    }//令fast永远多比slow多走k步
-    while(fast!=nullptr){
-        fast = fast->next;
-        slow = slow->next;
-    }//当fast指向空时，slow指向倒数第k个节点
-    return slow;
-    //时间复杂度o(n)
-}
-NODE* resortnode(NODE*&head){
-    if (head == nullptr || head->next == nullptr)
-    return head;
-    NODE*p = findmidnode(head);//令p指向中间节点
-    NODE*mid = reservenode(p->next);//将中间节点之后的链表反转
-    p->next = nullptr;
-    auto l1 = head->next;
-    auto l2 = mid;
-    NODE*now = new(node);
-    NODE*head1 = now;
-    while(l1!=nullptr&&l2!=nullptr){
-        now->next = l1;
-        l1 = l1->next;
-        now = now->next;
-        now->next = l2;
-        l2=l2->next;
-        now = now->next;
-    }
-    if(l1!=nullptr)now->next = l1;
-    if(l2!=nullptr)now->next = l2;
-    return head1;
-}
-int find_ans(vector<int>&a){
-    unordered_map<int,int>hash;
-    for(int b:a){
-        if(b>0)
-        hash[b] = 1;
-    }
-    int i = 0;
-    while(++i){
-        if(hash[i]!=1)
-        return i;
-    }
-    return 0;    
-}
-//判断是否有环存在
-int iscycle(NODE*head){
-        NODE*fast = head;
-        NODE*slow = fast;
-    while(fast != nullptr && fast->next != nullptr){
-        fast=fast->next->next;
+
+// 偶数长度返回靠左的中点，空链返回 nullptr。
+NODE* findmidnode(NODE *head)
+{
+    NODE *slow=head->next,*fast=slow;
+    while(fast && fast->next && fast->next->next)
+    {
         slow=slow->next;
-        if(fast==slow)
-        return 1;
+        fast=fast->next->next;
+    }
+    return slow;
+}
+
+NODE* findlastk(NODE *head,int k)
+{
+    if(k<=0) return nullptr;
+    NODE *slow=head->next,*fast=slow;
+    while(k--)
+    {
+        if(!fast) return nullptr;
+        fast=fast->next;
+    }
+    while(fast)
+    {
+        slow=slow->next;
+        fast=fast->next;
+    }
+    return slow;
+}
+
+NODE* resortnode(NODE *head)
+{
+    NODE *mid=findmidnode(head);
+    if(!mid) return head;
+    reservenode(mid);
+    NODE *a=head->next,*b=mid->next;
+    mid->next=nullptr;
+    // 后半段反转后，把 b 的节点依次插入 a 的节点之间。
+    while(b)
+    {
+        NODE *nextA=a->next,*nextB=b->next;
+        a->next=b;
+        b->next=nextA;
+        a=nextA;
+        b=nextB;
+    }
+    return head;
+}
+
+// 快慢指针相遇后，一个回到起点，两个指针再同步走到入口。
+NODE* findenter(NODE *head)
+{
+    NODE *slow=head,*fast=head;
+    while(fast && fast->next)
+    {
+        slow=slow->next;
+        fast=fast->next->next;
+        if(slow!=fast) continue;
+        slow=head;
+        while(slow!=fast)
+        {
+            slow=slow->next;
+            fast=fast->next;
+        }
+        return slow;
+    }
+    return nullptr;
+}
+
+int iscycle(NODE *head)
+{
+    return findenter(head)!=nullptr;
+}
+
+// 求数组中缺失的最小正整数，答案在 [1,n+1]。
+int find_ans(vector<int> &a)
+{
+    int n=a.size();
+    vector<int> vis(n+2);
+    for(int x:a)
+        if(x>=1 && x<=n) vis[x]=1;
+    for(int i=1;i<=n;i++)
+        if(!vis[i]) return i;
+    return n+1;
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin>>n;
+    NODE *head=backinsert(n);
+    resortnode(head);
+    for(NODE *p=head->next;p;p=p->next)
+    {
+        if(p!=head->next) cout<<' ';
+        cout<<p->data;
+    }
+    cout<<'\n';
+    while(head)
+    {
+        NODE *p=head;
+        head=head->next;
+        delete p;
     }
     return 0;
-}
-//找到环的入口
-NODE* findenter(NODE*head){
-    NODE*fast = head;
-    NODE*slow = fast;
-    while (fast!=nullptr&&fast->next!=nullptr){
-        fast=fast->next->next;
-        slow=slow->next;
-        if (fast==slow)
-        {
-            NODE*p = fast;
-            int count = 0;
-            while(p!=slow){
-                count++;
-                p = p->next;
-            }
-            fast=head;
-            slow=head;
-            for(int i=0;i<count;i++){
-                fast = fast -> next;
-            }
-            while(fast!=slow)
-            {
-                fast=fast->next;
-                slow=slow->next;
-            }
-            return slow;
-        }
-    }
-
-}
-int main(){
-    /*NODE*head=backinsert(7);
-    head=resortnode(head);
-    NODE*l=head->next;
-    while(l!=nullptr){
-        cout<<l->data<<' ';
-        l=l->next;
-    }*/
-   vector<int>a(5,1);
-    cout<<find_ans(a);
 }

@@ -49,7 +49,7 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     ll n;
-    if(!(cin>>n)||n<0)return 0;
+    cin>>n;
     cout<<fibonacci(n)<<'\n';
     return 0;
 }

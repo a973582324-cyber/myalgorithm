@@ -1,46 +1,45 @@
-// Kahn 拓扑排序：有向图，顶点 1..n。有环时返回 nullopt。
-// 入度每次重新计算，不修改输入；时间 O(n+m)。
-#include <bits/stdc++.h>
+// Kahn 拓扑排序，O(n+m)。输入 n m 和 m 条有向边 u v。
+// order[1..n] 保存拓扑序，有环输出 -1。
+#include<bits/stdc++.h>
 using namespace std;
+const int N = 2e5 + 5;
 
-optional<vector<int>> topsort(const vector<vector<int>>& graph)
+int n, m, deg[N], order[N];
+vector<int> e[N];
+
+bool topsort()
 {
-    int n = static_cast<int>(graph.size()) - 1;
-    vector<int> indegree(n + 1, 0), order;
-    for (int u = 1; u <= n; ++u)
-        for (int v : graph[u]) ++indegree[v];
-    queue<int> q;
-    for (int u = 1; u <= n; ++u)
-        if (indegree[u] == 0) q.push(u);
-    while (!q.empty())
+    fill(deg, deg + n + 1, 0);
+    for(int u = 1; u <= n; u++)
+        for(int v : e[u]) deg[v]++;
+
+    // order 同时作为队列，入度变为 0 时入队。
+    int cnt = 0;
+    for(int i = 1; i <= n; i++)
+        if(!deg[i]) order[++cnt] = i;
+    for(int i = 1; i <= cnt; i++)
     {
-        int u = q.front();
-        q.pop();
-        order.push_back(u);
-        for (int v : graph[u])
-            if (--indegree[v] == 0) q.push(v);
+        int u = order[i];
+        for(int v : e[u])
+            if(--deg[v] == 0) order[++cnt] = v;
     }
-    if (static_cast<int>(order.size()) != n) return nullopt;
-    return order;
+    return cnt == n;
 }
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-
-    int n, m;
-    if (!(cin >> n >> m)) return 0; // n 个点，m 条有向边。
-    vector<vector<int>> graph(n + 1);
-    for (int i = 0; i < m; ++i)
+    cin >> n >> m;
+    for(int i = 1; i <= n; i++) e[i].clear();
+    for(int i = 1; i <= m; i++)
     {
         int u, v;
         cin >> u >> v;
-        graph[u].push_back(v);
+        e[u].push_back(v);
     }
-    auto order = topsort(graph);
-    if (!order) cout << "-1\n";
+    if(!topsort()) cout << "-1\n";
     else
-        for (int i = 0; i < n; ++i)
-            cout << (*order)[i] << (i + 1 == n ? '\n' : ' ');
+        for(int i = 1; i <= n; i++)
+            cout << order[i] << (i == n ? '\n' : ' ');
 }

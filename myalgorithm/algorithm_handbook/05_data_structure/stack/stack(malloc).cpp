@@ -1,61 +1,51 @@
-// 动态分配数组模拟顺序栈：top 指向当前栈顶，容量固定为 MAXSIZE。
-// initStack 同时分配栈对象和数据区，使用结束后需要由调用方释放两块内存。
-#include<iostream>
+// 读入 q 次操作。1 x 入栈，2 弹出并输出，3 查询栈顶，空栈输出 EMPTY。
+#include<bits/stdc++.h>
 using namespace std;
-#define MAXSIZE  100
-typedef int ElemType;
-struct stack
+int *stk,tt; // 按操作数开数组
+
+bool isempty()
 {
-    ElemType *data;
-    int top;
-};
-stack* initStack(){
-    stack*s = new(stack);
-    s->data = new int[MAXSIZE];
-    s->top = -1;
-    return s;
+    return tt==0;
 }
 
-int isempty(stack *s){
-    if(s->top == -1)
-    return 1;
-    return 0;
-}
-int push(stack *s,ElemType e){
-    s->top++;
-    if(s->top == MAXSIZE)
-    return 0;
-    else
-    s->data[s->top] = e;
-    return  1;
-}
-ElemType pop(stack *s,ElemType *e)
+void push(int x)
 {
-    if(s->top == 1)
-    {
-        return 0;
-    }
-    *e = s->data[s->top];
-    s->top--;
-    return 1;
+    stk[++tt] = x;
 }
-ElemType gettop(stack *s,ElemType *e)
-{
-    if(s->top == -1)
-    {
-        return 0;
-    }
-    *e = s->data[s->top];
-    return 1;
-}
-int main(){
-    stack *s=initStack();
-    push(s,10);
-    push(s,20);
-    push(s,30);
-    cout<<s->data[s->top]<<endl;
-    ElemType e;
-    pop(s,&e);
-    cout<<e<<endl;
 
+int gettop()
+{
+    return stk[tt];
+}
+
+void pop()
+{
+    tt--;
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    cin>>q;
+    stk = new int[q+1];
+    while(q--)
+    {
+        int op,x;
+        cin>>op;
+        if(op==1)
+        {
+            cin>>x;
+            push(x);
+        }
+        else if(isempty()) cout<<"EMPTY\n";
+        else
+        {
+            cout<<gettop()<<'\n';
+            if(op==2) pop();
+        }
+    }
+    delete[] stk;
 }
